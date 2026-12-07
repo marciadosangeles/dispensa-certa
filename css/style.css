@@ -309,6 +309,9 @@ dialog .botao { margin-top: 12px; }
 .info-tempo li.chave::after { background: #f5c33b; border-color: #b8860b; }
 .info-tempo b { display: block; font-size: 14px; color: #163a91; white-space: nowrap; }
 .info-tempo li.chave b { color: #8a5a00; }
+.info-tempo a { color: #141a24; text-decoration: underline; text-decoration-color: #2152c4; text-underline-offset: 2px; }
+.info-tempo a:hover { color: #163a91; }
+.tempo .lei { display: inline-block; font-size: 15px; font-weight: 600; margin-top: 2px; }
 .info-tipos { list-style: none; margin: 0; padding: 0 20px 14px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .info-tipos li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #3d4860; background: #f4f6fb; border-radius: 10px; padding: 8px; }
 .info-tipos b { display: block; color: #141a24; font-size: 14px; line-height: 1.25; }

@@ -355,7 +355,9 @@
     function leitura(e, topo) {
       var corpo = "";
       if (e.linha) corpo += '<ol class="tempo">' + e.linha.map(function (l) {
-        return '<li class="' + (l[2] || "") + '"><span class="data">' + esc(l[0]) + '</span><span>' + esc(l[1]) + '</span></li>';
+        var lk = l[3] ? DC.normas.filter(function (x) { return x.nome.indexOf(l[3]) === 0; })[0] : null;
+        return '<li class="' + (l[2] || "") + '"><span class="data">' + esc(l[0]) + '</span><span>' + esc(l[1]) +
+          (lk ? ' <a class="lei" href="' + esc(lk.url) + '" target="_blank" rel="noopener">Ler a ' + esc(l[3]) + '</a>' : "") + '</span></li>';
       }).join("") + '</ol>';
       if (e.regras) corpo += '<dl class="regras">' + e.regras.map(function (g) {
         return '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>';
@@ -510,14 +512,15 @@
 
   /* ---------- estudo e infográfico ---------- */
   function infografico() {
+    var lei = function (n) { return DC.normas.filter(function (x) { return x.nome.indexOf(n) === 0; })[0].url; };
     var tempo = [
-      ["27/05/2024", "RDC nº 873 cria o SNCR"],
-      ["15/12/2025", "RDC nº 1.000 publicada"],
-      ["Fev/2026", "RDC nº 1.000 em vigor"],
-      ["18/05/2026", "Só modelo novo nas novas impressões"],
-      ["30/09/2026", "Emissão eletrônica e farmácias no SNCR"],
-      ["03/11/2026", "RDC nº 1.046 estende a transição"],
-      ["04/03/2027", "Número obrigatório em RCE e RET eletrônicas", "chave"]
+      ["27/05/2024", "RDC nº 873 cria o SNCR", "", lei("RDC nº 873")],
+      ["15/12/2025", "RDC nº 1.000 publicada", "", lei("RDC nº 1.000")],
+      ["Fev/2026", "RDC nº 1.000 em vigor", "", lei("RDC nº 1.000")],
+      ["18/05/2026", "Só modelo novo nas novas impressões", "", lei("RDC nº 1.000")],
+      ["30/09/2026", "Emissão eletrônica e farmácias no SNCR", "", lei("RDC nº 1.000")],
+      ["03/11/2026", "RDC nº 1.046 estende a transição", "", lei("RDC nº 1.046")],
+      ["04/03/2027", "Número obrigatório em RCE e RET eletrônicas", "chave", lei("RDC nº 1.046")]
     ];
     var tipos = [["amarela", "Notificação A", "amarela"], ["azul", "Notificação B e B2", "azul"], ["branca", "Retinoides e talidomida", "notificações específicas"],
       ["branca", "Receita de controle especial", "RCE, branca"], ["papel", "Receita sujeita à retenção", "RET: antimicrobianos e GLP-1"]];
@@ -535,7 +538,7 @@
         '<div><b>SNCR + SNGPC</b><span>SNCR cuida da receita; SNGPC, da escrituração e do estoque</span></div>' +
       '</div>' +
       '<p class="info-sec">Linha do tempo</p><ol class="info-tempo">' + tempo.map(function (t) {
-        return '<li class="' + (t[2] || "") + '"><b>' + t[0] + '</b><span>' + t[1] + '</span></li>';
+        return '<li class="' + (t[2] || "") + '"><b>' + t[0] + '</b><a href="' + esc(t[3]) + '" target="_blank" rel="noopener">' + t[1] + '</a></li>';
       }).join("") + '</ol>' +
       '<p class="info-sec">Podem ser eletrônicas</p><ul class="info-tipos">' + tipos.map(function (t) {
         return '<li><i class="amostra ' + t[0] + '" aria-hidden="true"></i><span><b>' + t[1] + '</b>' + t[2] + '</span></li>';

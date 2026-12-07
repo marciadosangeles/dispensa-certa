@@ -134,14 +134,14 @@ DC.roteiros = {
     itens: ["ver a linha do tempo das mudanças;", "separar o que é do SNCR e o que é do SNGPC;", "responder 3 perguntas rápidas."],
     fim: "Você sabe o que mudou e quando cada regra vale.",
     etapas: [
-      { tipo: "leitura", titulo: "Linha do tempo", texto: "Toque nas datas para relembrar. O prazo de 3/3/2027 vale para a data de emissão da receita, não para a validade.",
+      { tipo: "leitura", titulo: "Linha do tempo", texto: "Cada marco traz o link para a norma oficial. O prazo de 3/3/2027 vale para a data de emissão da receita, não para a validade.",
         linha: [
-          ["27/05/2024", "A RDC nº 873/2024 cria o SNCR, usado primeiro pelas Vigilâncias Sanitárias para conceder a numeração aos prescritores."],
-          ["Dez/2025", "A RDC nº 1.000/2025 regulamenta as receitas de controlados emitidas eletronicamente."],
-          ["18/05/2026", "Novas impressões de receituário físico só no modelo vigente (versão 2)."],
-          ["30/09/2026", "Farmácias passam a consultar e registrar receitas numeradas no SNCR. Notificações azul e amarela eletrônicas começam a chegar."],
-          ["03/11/2026", "A RDC nº 1.046/2026 estende a transição das receitas de controle especial (RCE) e sujeitas à retenção (RET)."],
-          ["04/03/2027", "O número do SNCR passa a ser obrigatório em toda RCE e RET emitida eletronicamente.", "chave"]
+          ["27/05/2024", "A RDC nº 873/2024 cria o SNCR, usado primeiro pelas Vigilâncias Sanitárias para conceder a numeração aos prescritores.", "", "RDC nº 873"],
+          ["Dez/2025", "A RDC nº 1.000/2025 regulamenta as receitas de controlados emitidas eletronicamente.", "", "RDC nº 1.000"],
+          ["18/05/2026", "Novas impressões de receituário físico só no modelo vigente (versão 2).", "", "RDC nº 1.000"],
+          ["30/09/2026", "Farmácias passam a consultar e registrar receitas numeradas no SNCR. Notificações azul e amarela eletrônicas começam a chegar.", "", "RDC nº 1.000"],
+          ["03/11/2026", "A RDC nº 1.046/2026 estende a transição das receitas de controle especial (RCE) e sujeitas à retenção (RET).", "", "RDC nº 1.046"],
+          ["04/03/2027", "O número do SNCR passa a ser obrigatório em toda RCE e RET emitida eletronicamente.", "chave", "RDC nº 1.046"]
         ] },
       { tipo: "classificar", titulo: "SNCR, SNGPC ou os dois?", texto: "Para cada frase, escolha o sistema a que ela se refere.",
         grupos: ["SNCR", "SNGPC", "Os dois"],
