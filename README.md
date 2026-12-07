@@ -66,6 +66,25 @@ Fatos conferidos em 23/11/2026 e revisados em 07/12/2026. As regras estão em tr
 - **Início da emissão eletrônica em 30/09/2026 e tipos de receita que podem ser eletrônicos:** [CFM](https://portal.cfm.org.br/noticias/notificacoes-de-receitas-amarela-azul-e-outras-poderao-ser-emitidas-eletronicamente-a-partir-desta-quarta-feira-30/) e [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-disponibiliza-api-do-sncr-para-integracao-de-sistemas-de-prescricao-eletronica).
 - **Validação de assinatura digital:** Instituto Nacional de Tecnologia da Informação, [VALIDAR](https://validar.iti.gov.br/).
 
+## Acessibilidade
+
+O app segue as diretrizes WCAG 2.2, nível AA:
+- Navegação completa pelo teclado, foco sempre visível e atalho "Pular para o conteúdo".
+- Título da aba atualizado a cada tela e avisos falados para leitores de tela (troca de página, resultado de cada resposta, novo nível, medalha e reordenação de passos).
+- Rótulos em todos os campos, regiões identificadas, imagens com texto alternativo.
+- Respostas certas e erradas indicadas por texto, não só por cor.
+- Áreas de toque de pelo menos 44 px. Sem rolagem lateral até 320 px de largura, mesmo com texto muito grande.
+- Textos em `rem`, que acompanham o zoom e o tamanho de fonte escolhidos no navegador.
+- Respeita "reduzir movimento" e "mais contraste" do sistema. Nenhuma atividade tem limite de tempo, e as pausas podem ser puladas.
+- **Menu Acessibilidade** (ícone no topo e link no rodapé), salvo só no aparelho:
+  - tamanho do texto (normal, grande, muito grande);
+  - alto contraste, nos modos claro e escuro;
+  - mais espaço entre linhas e letras;
+  - sem animações.
+- **VLibras:** widget oficial do governo federal (vlibras.gov.br) para tradução em Libras.
+
+Verificado com o axe-core 4.10 (regras WCAG 2.0, 2.1 e 2.2 A/AA) em todas as telas, nos modos claro e escuro, com e sem as opções do menu. Não restou nenhuma violação. A única ocorrência, o "+10" animado, é um enfeite oculto para leitores de tela e só aparece no meio do esmaecimento.
+
 ## Estrutura
 
 ```
@@ -75,13 +94,14 @@ css/style.css          visual, modo claro e escuro
 js/conteudo.js         textos, perguntas, casos e roteiros dos módulos
 js/estudo.js           temas de estudo, glossário, legislação e materiais oficiais
 js/jogo.js             pontos, níveis e medalhas (salvos só no aparelho)
+js/acessibilidade.js   menu de acessibilidade (texto, contraste, espaçamento, animações)
 js/analytics.js        regras de envio de dados de uso
 js/app.js              telas, progresso, pausas, rodapé e diagnóstico
 img/                   ícones e imagem de compartilhamento (1200×630)
 apps-script/Codigo.gs  código para colar no Apps Script da planilha
 ```
 
-O site é estático (HTML, CSS e JavaScript puro), sem servidor e sem etapa de compilação. A única dependência externa é a fonte Public Sans, carregada do Google Fonts com fontes do sistema como alternativa.
+O site é estático (HTML, CSS e JavaScript puro), sem servidor e sem etapa de compilação. As dependências externas são a fonte Public Sans (Google Fonts, com fontes do sistema como alternativa) e o widget VLibras (vlibras.gov.br). Se algum deles não carregar, o app continua funcionando.
 
 ## Modos de teste
 

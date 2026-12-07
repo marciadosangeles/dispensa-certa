@@ -22,6 +22,15 @@
   var progresso = ler("dc-progresso", {});
   function salvarProgresso(id, dados) { progresso[id] = dados; gravar("dc-progresso", progresso); }
   function modulo(id) { return DC.modulos.filter(function (m) { return m.id === id; })[0]; }
+  /* Leitores de tela: título da aba e aviso falado a cada troca de página. */
+  var anuncio = document.getElementById("anuncio");
+  function anunciar(t) { anuncio.textContent = ""; setTimeout(function () { anuncio.textContent = t; }, 60); }
+  window.DCAnunciar = anunciar;
+  function titulo(t) { document.title = t ? t + " · Dispensa Certa" : "Dispensa Certa"; }
+  function semMovimento() {
+    return document.documentElement.dataset.movimento === "reduzido" || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   var tq = Date.now(); /* início da pergunta atual, para medir o tempo de resposta */
   function focar() { tq = Date.now(); app.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "auto" }); }
   function letra(i, op) { return "ABCDE"[i] + ": " + op[i]; }
@@ -72,6 +81,7 @@
 
   /* ---------- tela inicial ---------- */
   function telaInicio() {
+    titulo("");
     var prontos = DC.modulos.filter(function (m) { return m.pronto; });
     var feitos = prontos.filter(function (m) { return progresso[m.id] && progresso[m.id].feito; }).length;
     app.innerHTML =
@@ -160,6 +170,7 @@
   /* ---------- moldura de módulo ---------- */
   function cabecalho(m, etapa, total) {
     var rd = DCJogo.rodada();
+    titulo("Módulo " + m.num + ": " + m.titulo + (total ? ", etapa " + etapa + " de " + total : ""));
     return (rd ? '<p class="rodada" id="rodada">Esta rodada: <b>' + rd.pts + '</b> pontos' + (rd.seq >= 2 ? ' · sequência de ' + rd.seq : '') + '</p>' : '') +
       '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Módulo ' + m.num + '</p>' +
       '<h1>' + esc(m.titulo) + '</h1>' +
@@ -454,8 +465,10 @@
             var p = +b.dataset.p, d = +b.dataset.d, t = ordem[p];
             ordem[p] = ordem[p + d]; ordem[p + d] = t;
             desenhar();
-            var alvo = app.querySelectorAll(".seta")[(p + d) * 2 + (d < 0 ? 0 : 1)];
-            if (alvo && !alvo.disabled) alvo.focus();
+            anunciar("“" + e.passos[t] + "” agora está na posição " + (p + d + 1) + " de " + ordem.length);
+            var alvo = app.querySelector('.seta[data-p="' + (p + d) + '"][data-d="' + d + '"]');
+            if (!alvo || alvo.disabled) alvo = app.querySelector('.seta[data-p="' + (p + d) + '"]:not([disabled])');
+            if (alvo) alvo.focus();
           });
         }
       }
@@ -560,6 +573,7 @@
   }
 
   function telaEstudo(alvo) {
+    titulo("Estude antes dos testes");
     var nomes = {};
     DC.modulos.forEach(function (m) { nomes[m.id] = m; });
     app.innerHTML =
@@ -597,6 +611,7 @@
   }
 
   function telaLegislacao() {
+    titulo("Legislação aplicável");
     function item(n) {
       return '<li><a href="' + esc(n.url) + '" rel="noopener" target="_blank">' + esc(n.nome) + '</a>' +
         (n.desc ? '<span>' + esc(n.desc) + '</span>' : "") + '<small>' + esc(n.fonte) + '</small></li>';
@@ -638,7 +653,7 @@
   function flutuar(ganho) {
     var rd = document.getElementById("rodada"), r = DCJogo.rodada();
     if (rd && r) rd.innerHTML = 'Esta rodada: <b>' + r.pts + '</b> pontos' + (r.seq >= 2 ? ' · sequência de ' + r.seq : '');
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (semMovimento()) return;
     var f = document.createElement("span");
     f.className = "flutua" + (ganho > 10 ? " bonus" : "");
     f.textContent = "+" + ganho + (ganho > 10 ? " sequência!" : "");
@@ -657,7 +672,7 @@
     toastAtivo = true;
     toastBox.innerHTML = '<b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span>';
     toastBox.classList.add("on");
-    setTimeout(function () { toastBox.classList.remove("on"); setTimeout(proximoToast, 300); }, 3200);
+    setTimeout(function () { toastBox.classList.remove("on"); setTimeout(proximoToast, 300); }, 5000);
   }
   DCJogo.ouvir(function (tipo, d) {
     if (tipo === "medalha") toast("Medalha conquistada", d.nome);
@@ -705,6 +720,7 @@
   }
 
   function telaDesempenho() {
+    titulo("Meu desempenho");
     var n = DCJogo.nivel(), t = DCJogo.total(), med = DCJogo.medalhas();
     var linhas = DC.modulos.map(function (m) {
       var j = DCJogo.modulo(m.id), mx = maxModulo(m.id);
@@ -812,6 +828,7 @@
     return DC.modulos.every(function (m) { return progresso[m.id] && progresso[m.id].feito; });
   }
   function telaCertificado() {
+    titulo("Certificado");
     if (!todosFeitos() && !rapido) { location.hash = "#inicio"; return; }
     var soma = DC.modulos.reduce(function (s, m) { var p = progresso[m.id] || {}; return [s[0] + (p.acertos || 0), s[1] + (p.total || 0)]; }, [0, 0]);
     var minutos = DC.modulos.reduce(function (s, m) { return s + m.min; }, 0);
@@ -846,6 +863,8 @@
     return jg;
   }
   function telaFim(m, acertos, total, jg, frase) {
+    titulo("Módulo " + m.num + " concluído");
+    anunciar("Módulo concluído: " + acertos + " de " + total + " acertos" + (jg ? ", " + jg.pts + " pontos" : ""));
     app.innerHTML =
       '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Módulo ' + m.num + '</p>' +
       '<div class="resultado"><p class="grande">' + acertos + ' de ' + total + '</p><h1>Módulo concluído</h1><p class="lead">' + esc(frase) + '</p></div>' +
@@ -863,6 +882,7 @@
 
   var timer = null;
   function pausa(m) {
+    titulo("Pausa para se movimentar");
     var p = DC.pausas[Math.floor(Math.random() * DC.pausas.length)];
     var total = rapido ? 3 : 60, resta = total;
     app.innerHTML =
@@ -905,6 +925,11 @@
     telaInicio();
     if (forcar !== true) focar();
   }
+  var rotaOriginal = rota;
+  rota = function (forcar, hash) {
+    rotaOriginal(forcar, hash);
+    if (forcar !== true || hash !== undefined) anunciar(document.title.replace(" · Dispensa Certa", "") || "Página inicial");
+  };
   window.addEventListener("hashchange", function (e) {
     var h = new URL(e.newURL).hash;
     if (h === location.hash) rota(false, h); /* ignora mudanças já superadas */

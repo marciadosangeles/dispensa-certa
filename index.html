@@ -29,7 +29,14 @@
 <link rel="stylesheet" href="css/style.css">
 <script>
   /* Aplica o tema salvo antes de desenhar a página, para não piscar. */
-  try { var t = localStorage.getItem("dc-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  try {
+    var t = localStorage.getItem("dc-tema"); if (t) document.documentElement.dataset.theme = t;
+    var a = JSON.parse(localStorage.getItem("dc-acess") || "{}"), r = document.documentElement;
+    if (a.texto) r.dataset.texto = a.texto;
+    if (a.contraste) r.dataset.contraste = "alto";
+    if (a.movimento) r.dataset.movimento = "reduzido";
+    if (a.espaco) r.dataset.espaco = "amplo";
+  } catch (e) {}
 </script>
 </head>
 <body>
@@ -41,6 +48,9 @@
       <span>Dispensa Certa</span>
     </a>
     <a class="placar-topo" id="placar" href="#desempenho"></a>
+    <button class="tema" id="botao-acess" type="button" aria-label="Acessibilidade" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="4.2" r="2.2" fill="currentColor"/><path d="M4 7.8l8 1.4 8-1.4M12 9.2v5.3m0 0l-3.6 7m3.6-7l3.6 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
     <button class="tema" id="botao-tema" type="button" aria-label="Alternar modo escuro">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2z" fill="currentColor"/></svg>
     </button>
@@ -57,12 +67,13 @@
       <button type="button" class="link" data-abre="sobre">Sobre</button>
       <button type="button" class="link" data-abre="creditos">Créditos</button>
       <button type="button" class="link" data-abre="privacidade">Privacidade</button>
+      <button type="button" class="link" data-abre="acess">Acessibilidade</button>
     </nav>
     <p>© <span id="ano">2026</span> Márcia dos Angeles Luna Leite</p>
   </div>
 </footer>
 
-<div class="aviso" id="aviso-dados" hidden>
+<div class="aviso" id="aviso-dados" role="region" aria-label="Aviso sobre dados de uso" hidden>
   <div class="coluna aviso-linha">
     <p>Este site registra dados de uso anônimos (módulos feitos, respostas e de onde veio a visita), sem nome, e-mail, fotos ou localização, para melhorar o conteúdo.</p>
     <div class="aviso-botoes">
@@ -88,6 +99,7 @@
   <p>O desenvolvimento deste aplicativo teve apoio de inteligência artificial (Claude, da Anthropic). O conteúdo foi conferido em fontes oficiais.</p>
   <p><b>Principais fontes:</b> Anvisa (RDC nº 1.000/2025, RDC nº 1.046/2026, cartilha do SNCR para farmácias), Conselho Federal de Farmácia e CRF-GO/CRF-SP.</p>
   <p><b>Licença:</b> MIT.</p>
+  <p><b>Acessibilidade:</b> tradução em Libras pelo VLibras, do Governo Federal.</p>
   <p><b>Recursos:</b> fonte Public Sans (licença SIL Open Font) e contagem de visitas pelo GoatCounter, sem cookies.</p>
   <button type="button" class="botao" data-fecha>Fechar</button>
 </dialog>
@@ -111,6 +123,37 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="so-leitor" id="anuncio" aria-live="polite" aria-atomic="true"></div>
+
+<dialog id="dlg-acess" aria-labelledby="t-acess">
+  <h2 id="t-acess">Acessibilidade</h2>
+  <fieldset class="grupo-acess">
+    <legend>Tamanho do texto</legend>
+    <div class="seg-acess">
+      <label for="tx-n"><input type="radio" name="texto" id="tx-n" value=""><span>Normal</span></label>
+      <label for="tx-g"><input type="radio" name="texto" id="tx-g" value="g"><span>Grande</span></label>
+      <label for="tx-gg"><input type="radio" name="texto" id="tx-gg" value="gg"><span>Muito grande</span></label>
+    </div>
+  </fieldset>
+  <label class="opcao"><input type="checkbox" id="ac-contraste"> Alto contraste</label>
+  <label class="opcao"><input type="checkbox" id="ac-espaco"> Mais espaço entre linhas e letras</label>
+  <label class="opcao"><input type="checkbox" id="ac-movimento"> Sem animações</label>
+  <p class="miudo">As escolhas ficam salvas neste aparelho. Para tradução em Libras, use o botão do VLibras no canto da tela.</p>
+  <h3>Recursos do site</h3>
+  <ul class="lista miudo">
+    <li>Navegação completa pelo teclado, com foco sempre visível e atalho “Pular para o conteúdo”.</li>
+    <li>Compatível com leitores de tela: títulos de página, regiões, rótulos e avisos falados.</li>
+    <li>Respostas certas e erradas indicadas por texto, não só por cor.</li>
+    <li>Modo escuro, pausas que podem ser puladas e nenhum limite de tempo nas atividades.</li>
+  </ul>
+  <p class="miudo">Encontrou alguma barreira? Conte no feedback do fim do curso.</p>
+  <button type="button" class="botao" data-fecha>Fechar</button>
+</dialog>
+
+<div vw class="enabled">
+  <div vw-access-button class="active"></div>
+  <div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div>
+</div>
 
 <section class="diagnostico" id="diagnostico" hidden aria-label="Diagnóstico"></section>
 
@@ -120,5 +163,7 @@
 <script src="js/analytics.js"></script>
 <script src="js/jogo.js"></script>
 <script src="js/app.js"></script>
+<script src="js/acessibilidade.js"></script>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer onload="try { new window.VLibras.Widget('https://vlibras.gov.br/app'); } catch (e) {}"></script>
 </body>
 </html>
