@@ -12,7 +12,7 @@
 
 var ABA = "Registros";
 var COLUNAS = ["data_hora", "evento", "sessao", "modulo", "item", "acertou", "opcao", "tempo_s", "etapa", "valor", "duracao_s", "origem", "perfil", "tipo_farmacia", "uf", "aparelho", "tema", "versao"];
-var EVENTOS = ["visita", "modulo_inicio", "modulo_fim", "resposta", "abandono", "perfil", "pausa_feita", "pausa_pulada", "certificado", "linha_teste"];
+var EVENTOS = ["visita", "modulo_inicio", "modulo_fim", "resposta", "abandono", "perfil", "pausa_feita", "pausa_pulada", "certificado", "nivel", "compartilhou", "feedback", "linha_teste"];
 
 function doPost(e) {
   try {

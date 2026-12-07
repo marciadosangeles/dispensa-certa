@@ -31,6 +31,8 @@
     dados.tempo_s = Math.round((Date.now() - tq) / 1000);
     tq = Date.now();
     A.evento("resposta", dados);
+    var ganho = DCJogo.resposta(dados.acertou);
+    if (ganho) flutuar(ganho);
   }
 
   /* Abandono: guarda onde a pessoa está; se sair antes de concluir, registra. */
@@ -89,6 +91,7 @@
         '<div class="barra" aria-hidden="true"><div style="width:' + (prontos.length ? feitos / prontos.length * 100 : 0) + '%"></div></div>' +
         '<ol class="modulos">' + DC.modulos.map(cartaoModulo).join("") + '</ol>' +
       '</section>' +
+      cartaoDesempenho() +
       (todosFeitos() ? '<section class="cartao destaque"><h2>Você concluiu todos os módulos</h2><p>Gere seu certificado de conclusão para imprimir ou salvar em PDF.</p>' +
         '<div class="acoes"><a class="botao" href="#certificado">Ver meu certificado</a></div></section>' : "");
     ligarPerfil();
@@ -156,7 +159,9 @@
 
   /* ---------- moldura de módulo ---------- */
   function cabecalho(m, etapa, total) {
-    return '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Módulo ' + m.num + '</p>' +
+    var rd = DCJogo.rodada();
+    return (rd ? '<p class="rodada" id="rodada">Esta rodada: <b>' + rd.pts + '</b> pontos' + (rd.seq >= 2 ? ' · sequência de ' + rd.seq : '') + '</p>' : '') +
+      '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Módulo ' + m.num + '</p>' +
       '<h1>' + esc(m.titulo) + '</h1>' +
       (total ? '<div class="etapas" aria-label="Etapa ' + etapa + ' de ' + total + '">' +
         Array.from({ length: total }, function (_, i) { return '<span class="' + (i < etapa ? "on" : "") + '"></span>'; }).join("") +
@@ -167,6 +172,7 @@
   function moduloTriagem() {
     var m = modulo("triagem"), t0 = Date.now(), vistos = {}, acertos = 0, qi = 0;
     A.evento("modulo_inicio", { modulo: m.id });
+    DCJogo.inicio(m.id);
 
     function intro() {
       curso(m.id, "introdução");
@@ -254,8 +260,8 @@
       var total = DC.fixacaoTriagem.length, dur = segundos(t0);
       cursoFim();
       salvarProgresso(m.id, { feito: true, acertos: acertos, total: total, em: new Date().toISOString() });
-      A.evento("modulo_fim", { modulo: m.id, valor: acertos + "/" + total, duracao_s: dur });
-      telaFim(m, acertos, total, "Você reconheceu os cinco tipos de receita e o caminho de cada um.");
+      var jg = fecharRodada(m, acertos, total, dur);
+      telaFim(m, acertos, total, jg, "Você reconheceu os cinco tipos de receita e o caminho de cada um.");
     }
 
     intro();
@@ -265,6 +271,7 @@
   function moduloCasos() {
     var m = modulo("casos"), t0 = Date.now(), i = 0, acertos = 0;
     A.evento("modulo_inicio", { modulo: m.id });
+    DCJogo.inicio(m.id);
 
     function intro() {
       curso(m.id, "introdução");
@@ -312,8 +319,8 @@
       var total = DC.casos.length, dur = segundos(t0);
       cursoFim();
       salvarProgresso(m.id, { feito: true, acertos: acertos, total: total, em: new Date().toISOString() });
-      A.evento("modulo_fim", { modulo: m.id, valor: acertos + "/" + total, duracao_s: dur });
-      telaFim(m, acertos, total, acertos >= 6 ? "Você está tomando boas decisões no balcão." : "Vale rever a triagem da receita e tentar de novo.");
+      var jg = fecharRodada(m, acertos, total, dur);
+      telaFim(m, acertos, total, jg, acertos >= 6 ? "Você está tomando boas decisões no balcão." : "Vale rever a triagem da receita e tentar de novo.");
     }
 
     intro();
@@ -324,6 +331,7 @@
     var m = modulo(id), r = DC.roteiros[id], t0 = Date.now(), acertos = 0, total = 0, k = -1;
     var N = r.etapas.length + 1;
     A.evento("modulo_inicio", { modulo: m.id });
+    DCJogo.inicio(m.id);
 
     function intro() {
       curso(m.id, "introdução");
@@ -503,8 +511,8 @@
       var dur = segundos(t0);
       cursoFim();
       salvarProgresso(m.id, { feito: true, acertos: acertos, total: total, em: new Date().toISOString() });
-      A.evento("modulo_fim", { modulo: m.id, valor: acertos + "/" + total, duracao_s: dur });
-      telaFim(m, acertos, total, r.fim);
+      var jg = fecharRodada(m, acertos, total, dur);
+      telaFim(m, acertos, total, jg, r.fim);
     }
 
     intro();
@@ -580,6 +588,7 @@
       setTimeout(function () { document.body.classList.remove("so-info"); }, 500);
     };
     A.evento("visita", { item: alvo ? "estudo-" + alvo : "estudo" });
+    DCJogo.extra("estudo");
     if (alvo) {
       var el = document.getElementById("sec-" + alvo);
       if (el) { el.scrollIntoView(); el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); return; }
@@ -601,7 +610,201 @@
       '<p class="miudo">Lista revisada em 07/12/2026. As regras do SNCR estão em transição: confira sempre o portal da Anvisa.</p>' +
       '<div class="acoes"><a class="botao" href="#estudo">Estude antes dos testes</a><a class="botao fantasma" href="#inicio">Voltar aos módulos</a></div>';
     A.evento("visita", { item: "legislacao" });
+    DCJogo.extra("legislacao");
     focar();
+  }
+
+  /* ---------- gamificação: placar, avisos e desempenho ---------- */
+  var URL_APP = "https://marciadosangeles.github.io/dispensa-certa/";
+  function maxModulo(id) {
+    var q = 0;
+    if (id === "triagem") q = DC.fixacaoTriagem.length;
+    else if (id === "casos") q = DC.casos.length;
+    else DC.roteiros[id].etapas.forEach(function (e) {
+      q += e.tipo === "classificar" ? e.itens.length : e.tipo === "ordenar" ? 1 : (e.lista ? e.lista.length : 0);
+    });
+    return q * 10 + Math.floor(q / 3) * 5 + 40;
+  }
+  function maxTotal() { return DC.modulos.reduce(function (s, m) { return s + maxModulo(m.id); }, 0) + 45; }
+
+  var placar = document.getElementById("placar");
+  function atualizarPlacar() {
+    var n = DCJogo.nivel(), t = DCJogo.total();
+    placar.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/></svg>' +
+      '<span class="placar-pts">' + t + '<small> pts</small></span><span class="placar-niv">' + esc(n.nome) + '</span>' +
+      '<span class="placar-barra" aria-hidden="true"><i style="width:' + Math.round(n.progresso * 100) + '%"></i></span>';
+    placar.setAttribute("aria-label", "Meu desempenho: " + t + " pontos, nível " + n.nome);
+  }
+  function flutuar(ganho) {
+    var rd = document.getElementById("rodada"), r = DCJogo.rodada();
+    if (rd && r) rd.innerHTML = 'Esta rodada: <b>' + r.pts + '</b> pontos' + (r.seq >= 2 ? ' · sequência de ' + r.seq : '');
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var f = document.createElement("span");
+    f.className = "flutua" + (ganho > 10 ? " bonus" : "");
+    f.textContent = "+" + ganho + (ganho > 10 ? " sequência!" : "");
+    f.setAttribute("aria-hidden", "true");
+    document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 1300);
+  }
+  var toastBox = document.getElementById("toast"), filaToast = [], toastAtivo = false;
+  function toast(titulo, texto) {
+    filaToast.push([titulo, texto]);
+    if (!toastAtivo) proximoToast();
+  }
+  function proximoToast() {
+    var t = filaToast.shift();
+    if (!t) { toastAtivo = false; return; }
+    toastAtivo = true;
+    toastBox.innerHTML = '<b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span>';
+    toastBox.classList.add("on");
+    setTimeout(function () { toastBox.classList.remove("on"); setTimeout(proximoToast, 300); }, 3200);
+  }
+  DCJogo.ouvir(function (tipo, d) {
+    if (tipo === "medalha") toast("Medalha conquistada", d.nome);
+    if (tipo === "nivel") { toast("Você subiu de nível", d.nome); A.evento("nivel", { valor: d.nome }); }
+    if (tipo === "total" || tipo === "medalha" || tipo === "nivel") atualizarPlacar();
+  });
+
+  function cartaoDesempenho() {
+    var n = DCJogo.nivel(), med = Object.keys(DCJogo.medalhas()).length;
+    return '<a class="desempenho-cartao" href="#desempenho"><span><b>Meu desempenho</b>' +
+      '<span>' + DCJogo.total() + ' pontos · ' + esc(n.nome) + ' · ' + med + ' de ' + DCJogo.MEDALHAS.length + ' medalhas</span></span>' +
+      '<span class="link-forte">Ver e compartilhar</span></a>';
+  }
+
+  function textoCompartilhar() {
+    var n = DCJogo.nivel();
+    return "Fiz " + DCJogo.total() + " pontos e cheguei ao nível " + n.nome + " no Dispensa Certa, curso rápido sobre o SNCR e a RDC 1.000/2025 na farmácia. Teste você também: " + URL_APP + "?origem=compartilhado";
+  }
+
+  function desenharCartao(nome) {
+    var c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
+    var g = c.getContext("2d"), F = '"Public Sans", system-ui, sans-serif';
+    var grad = g.createLinearGradient(0, 0, 0, 1080); grad.addColorStop(0, "#163a91"); grad.addColorStop(1, "#1f4fc2");
+    g.fillStyle = grad; g.fillRect(0, 0, 1080, 1080);
+    g.fillStyle = "rgba(255,255,255,.07)";
+    for (var i = 0; i < 14; i++) g.fillRect(80 + i * 66, 330, 46, 90);
+    g.textAlign = "center"; g.fillStyle = "#ffffff";
+    g.font = "800 76px " + F; g.fillText("Dispensa Certa", 540, 150);
+    g.fillStyle = "#dbe4ff"; g.font = "400 36px " + F; g.fillText("SNCR e RDC nº 1.000/2025 na farmácia", 540, 210);
+    if (nome) { g.fillStyle = "#ffffff"; g.font = "700 46px " + F; g.fillText(nome.slice(0, 32), 540, 300); }
+    g.beginPath(); g.arc(540, 520, 170, 0, Math.PI * 2); g.fillStyle = "#f5c33b"; g.fill();
+    g.lineWidth = 12; g.strokeStyle = "#ffffff"; g.stroke();
+    g.fillStyle = "#1b1500"; g.font = "800 132px " + F; g.fillText(String(DCJogo.total()), 540, 555);
+    g.font = "700 40px " + F; g.fillText("pontos", 540, 615);
+    g.fillStyle = "#ffffff"; g.font = "800 58px " + F; g.fillText(DCJogo.nivel().nome, 540, 780);
+    var med = DCJogo.medalhas(), lista = DCJogo.MEDALHAS, x0 = 540 - (lista.length - 1) * 45;
+    lista.forEach(function (m, k) {
+      g.beginPath(); g.arc(x0 + k * 90, 870, 30, 0, Math.PI * 2);
+      if (med[m.id]) { g.fillStyle = "#f5c33b"; g.fill(); } else { g.lineWidth = 5; g.strokeStyle = "rgba(255,255,255,.5)"; g.stroke(); }
+    });
+    g.fillStyle = "#dbe4ff"; g.font = "600 34px " + F;
+    g.fillText(Object.keys(med).length + " de " + lista.length + " medalhas", 540, 950);
+    g.fillStyle = "#ffffff"; g.font = "400 30px " + F; g.fillText("marciadosangeles.github.io/dispensa-certa", 540, 1030);
+    return c;
+  }
+
+  function telaDesempenho() {
+    var n = DCJogo.nivel(), t = DCJogo.total(), med = DCJogo.medalhas();
+    var linhas = DC.modulos.map(function (m) {
+      var j = DCJogo.modulo(m.id), mx = maxModulo(m.id);
+      return '<tr><td data-l="Módulo">' + m.num + '. ' + esc(m.titulo) + '</td><td class="num-c" data-l="Melhor">' + (j ? j.melhor : "—") + '</td><td class="num-c" data-l="Máximo">' + mx + '</td><td class="num-c" data-l="Tentativas">' + (j ? j.tentativas : 0) + '</td></tr>';
+    }).join("");
+    var concluiu = todosFeitos() || rapido;
+    app.innerHTML =
+      '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Meu desempenho</p>' +
+      '<h1>Meu desempenho</h1>' +
+      '<section class="painel-pts"><div class="pts-grande"><span>' + t + '</span><small>de ' + maxTotal() + ' pontos possíveis</small></div>' +
+        '<div class="pts-nivel"><p class="miudo">Nível ' + (n.indice + 1) + ' de ' + DCJogo.NIVEIS.length + '</p><p class="pts-nome">' + esc(n.nome) + '</p>' +
+        '<div class="barra" aria-hidden="true"><div style="width:' + Math.round(n.progresso * 100) + '%"></div></div>' +
+        '<p class="miudo">' + (n.proximo ? 'Faltam ' + n.falta + ' pontos para ' + esc(n.proximo) + '.' : 'Você chegou ao nível máximo.') + '</p></div></section>' +
+      '<h2 class="h2">Medalhas</h2><ul class="medalhas">' + DCJogo.MEDALHAS.map(function (m) {
+        var ok = !!med[m.id];
+        return '<li class="' + (ok ? "ganha" : "") + '"><span class="med-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/></svg></span>' +
+          '<span><b>' + esc(m.nome) + '</b><small>' + (ok ? "Conquistada" : esc(m.como)) + '</small></span></li>';
+      }).join("") + '</ul>' +
+      '<h2 class="h2">Pontos por módulo</h2><div class="rolagem"><table class="tabela stack"><thead><tr><th>Módulo</th><th class="num-c">Melhor</th><th class="num-c">Máximo</th><th class="num-c">Tentativas</th></tr></thead><tbody>' + linhas + '</tbody></table></div>' +
+      '<p class="miudo">Extras: ' + DCJogo.extras() + ' de 45 pontos (estudo, legislação e pausas). Em cada módulo vale a melhor tentativa.</p>' +
+      '<details class="regras-pts"><summary>Como funcionam os pontos</summary><ul class="lista">' +
+        '<li>+10 por resposta certa e +5 a cada 3 acertos seguidos.</li><li>+20 ao concluir um módulo e mais +20 se for sem erro.</li>' +
+        '<li>+10 ao abrir a seção de estudo, +5 ao abrir a legislação e +5 por pausa feita (até 6).</li><li>Em cada módulo vale só a melhor tentativa.</li></ul></details>' +
+      '<section class="compartilhar" aria-labelledby="t-comp"><h2 class="h2" id="t-comp">Compartilhe seu resultado</h2>' +
+        '<label class="campo" for="nome-comp">Seu nome no cartão <span class="miudo">(opcional: fica só na imagem, não é salvo nem enviado)</span></label>' +
+        '<input id="nome-comp" class="entrada" type="text" maxlength="32" autocomplete="off" placeholder="Deixe em branco para não mostrar">' +
+        '<img id="cartao-img" class="cartao-img" alt="Cartão com sua pontuação, nível e medalhas no Dispensa Certa" width="540" height="540">' +
+        '<div class="acoes comp-botoes">' +
+          '<button class="botao" type="button" id="comp-nativo" hidden>Compartilhar imagem</button>' +
+          '<a class="botao" id="comp-whats" target="_blank" rel="noopener">WhatsApp</a>' +
+          '<a class="botao" id="comp-linkedin" target="_blank" rel="noopener">LinkedIn</a>' +
+          '<a class="botao fantasma" id="comp-baixar" download="dispensa-certa-resultado.png">Baixar imagem (Instagram)</a>' +
+          '<button class="botao fantasma" type="button" id="comp-copiar">Copiar texto</button>' +
+        '</div><p class="miudo" id="comp-status" role="status"></p></section>' +
+      (concluiu && A.config.formspreeID ? blocoFeedback() : "") +
+      '<div class="acoes"><a class="botao fantasma" href="#inicio">Voltar aos módulos</a></div>';
+
+    var campo = document.getElementById("nome-comp"), img = document.getElementById("cartao-img"), canvas;
+    function gerar() { canvas = desenharCartao(campo.value.trim()); var u = canvas.toDataURL("image/png"); img.src = u; document.getElementById("comp-baixar").href = u; }
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(gerar);
+    campo.addEventListener("input", gerar);
+    var txt = textoCompartilhar(), status = document.getElementById("comp-status");
+    document.getElementById("comp-whats").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+    document.getElementById("comp-linkedin").href = "https://www.linkedin.com/sharing/share-offsite/?url=" + encodeURIComponent(URL_APP + "?origem=linkedin");
+    ["whats", "linkedin", "baixar"].forEach(function (k) {
+      document.getElementById("comp-" + k).addEventListener("click", function () { A.evento("compartilhou", { item: { whats: "whatsapp", linkedin: "linkedin", baixar: "imagem" }[k] }); });
+    });
+    document.getElementById("comp-copiar").onclick = function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () {
+        status.textContent = "Texto copiado. Cole onde quiser."; A.evento("compartilhou", { item: "copiar" });
+      }).catch(function () { status.textContent = "Não foi possível copiar automaticamente. Selecione e copie: " + txt; });
+    };
+    var nativo = document.getElementById("comp-nativo");
+    if (navigator.share && navigator.canShare) {
+      nativo.hidden = false;
+      nativo.onclick = function () {
+        canvas.toBlob(function (b) {
+          var arq = new File([b], "dispensa-certa-resultado.png", { type: "image/png" });
+          var dados = navigator.canShare({ files: [arq] }) ? { files: [arq], text: txt } : { text: txt, url: URL_APP + "?origem=compartilhado" };
+          navigator.share(dados).then(function () { A.evento("compartilhou", { item: "nativo" }); }).catch(function () {});
+        });
+      };
+    }
+    if (concluiu && A.config.formspreeID) ligarFeedback();
+    focar();
+  }
+
+  /* ---------- feedback (Formspree) ---------- */
+  function blocoFeedback() {
+    if (ler("dc-feedback", false)) return '<section class="cartao feedback"><h2>Obrigado pelo feedback!</h2><p>Sua opinião ajuda a melhorar o Dispensa Certa.</p></section>';
+    return '<section class="cartao feedback" aria-labelledby="t-fb"><h2 id="t-fb">Conte o que achou do curso</h2>' +
+      '<p class="miudo">Leva 1 minuto. É anônimo: não escreva nome, e-mail nem dados de pacientes.</p>' +
+      '<form id="form-fb" novalidate><fieldset class="nota"><legend>Quanto o curso ajudou na sua prática?</legend><div class="nota-opcoes">' +
+        [1, 2, 3, 4, 5].map(function (v) { return '<label for="nota-' + v + '"><input type="radio" name="nota" id="nota-' + v + '" value="' + v + '"><span>' + v + '</span></label>'; }).join("") +
+      '</div><p class="miudo nota-leg"><span>1 = pouco</span><span>5 = muito</span></p></fieldset>' +
+      '<label class="campo" for="fb-ajudou">O que mais ajudou?</label><textarea id="fb-ajudou" class="entrada" rows="3" maxlength="500"></textarea>' +
+      '<label class="campo" for="fb-melhorar">O que podemos melhorar?</label><textarea id="fb-melhorar" class="entrada" rows="3" maxlength="500"></textarea>' +
+      '<div class="acoes"><button class="botao" type="submit" id="fb-enviar">Enviar feedback</button></div><p class="miudo" id="fb-status" role="status"></p></form></section>';
+  }
+  function ligarFeedback() {
+    var f = document.getElementById("form-fb"); if (!f) return;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var st = document.getElementById("fb-status"), bt = document.getElementById("fb-enviar");
+      var nota = (f.querySelector("input[name=nota]:checked") || {}).value;
+      if (!nota) { st.textContent = "Escolha uma nota de 1 a 5."; return; }
+      if (A.local || A.modo.teste || A.modo.rapido) { st.textContent = "Modo de teste: o feedback não foi enviado."; return; }
+      bt.disabled = true; st.textContent = "Enviando…";
+      fetch("https://formspree.io/f/" + encodeURIComponent(A.config.formspreeID), {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          nota: nota, ajudou: document.getElementById("fb-ajudou").value.trim(), melhorar: document.getElementById("fb-melhorar").value.trim(),
+          pontos: DCJogo.total(), nivel: DCJogo.nivel().nome, versao: A.config.versao || "", _subject: "Feedback do Dispensa Certa"
+        })
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        gravar("dc-feedback", true); A.evento("feedback", { valor: nota });
+        f.parentNode.innerHTML = '<h2>Obrigado pelo feedback!</h2><p>Sua opinião ajuda a melhorar o Dispensa Certa.</p>';
+      }).catch(function () { bt.disabled = false; st.textContent = "Não foi possível enviar agora. Tente de novo em instantes."; });
+    });
   }
 
   /* ---------- certificado ---------- */
@@ -627,7 +830,7 @@
         '<p class="cert-data">' + esc(data) + '</p>' +
         '<p class="cert-rodape">Material educativo de autoria de Márcia dos Angeles Luna Leite. Não substitui certificação oficial.</p>' +
       '</section>' +
-      '<div class="acoes nao-imprime"><button class="botao" type="button" id="imprimir">Imprimir ou salvar em PDF</button><a class="botao fantasma" href="#inicio">Voltar aos módulos</a></div>';
+      '<div class="acoes nao-imprime"><button class="botao" type="button" id="imprimir">Imprimir ou salvar em PDF</button><a class="botao fantasma" href="#desempenho">Compartilhar meu resultado</a><a class="botao fantasma" href="#inicio">Voltar aos módulos</a></div>';
     var campo = document.getElementById("nome-cert"), alvo = document.getElementById("cert-nome");
     campo.addEventListener("input", function () { alvo.textContent = campo.value.trim() || " "; });
     document.getElementById("imprimir").onclick = function () { window.print(); };
@@ -636,10 +839,20 @@
   }
 
   /* ---------- fim de módulo e pausa ---------- */
-  function telaFim(m, acertos, total, frase) {
+  function fecharRodada(m, acertos, total, dur) {
+    var jg = DCJogo.fim(m.id, total);
+    A.evento("modulo_fim", { modulo: m.id, valor: acertos + "/" + total, duracao_s: dur, item: jg ? "pts:" + jg.pts : "" });
+    if (todosFeitos()) DCJogo.concluiuTudo();
+    return jg;
+  }
+  function telaFim(m, acertos, total, jg, frase) {
     app.innerHTML =
       '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Módulo ' + m.num + '</p>' +
       '<div class="resultado"><p class="grande">' + acertos + ' de ' + total + '</p><h1>Módulo concluído</h1><p class="lead">' + esc(frase) + '</p></div>' +
+      (jg ? '<div class="pontos-fim"><p><b>+' + jg.pts + ' pontos</b> nesta rodada' + (jg.perfeito ? ', com bônus de módulo sem erro' : '') + '.</p>' +
+        '<p class="miudo">' + (jg.recorde ? 'Novo recorde neste módulo! ' : (jg.primeira ? '' : 'Vale a melhor tentativa: ' + jg.melhor + ' pontos neste módulo. ')) +
+        'Total: ' + DCJogo.total() + ' pontos · ' + esc(DCJogo.nivel().nome) + '</p>' +
+        '<a class="link-forte" href="#desempenho">Ver meu desempenho e compartilhar</a></div>' : '') +
       '<div class="acoes"><button class="botao" type="button" id="pausa">Fazer a pausa de 1 minuto</button>' +
       '<a class="botao fantasma" href="#inicio">Voltar aos módulos</a>' +
       '<a class="botao fantasma" href="#m-' + m.id + '" id="refazer">Refazer</a></div>';
@@ -663,7 +876,7 @@
     clearInterval(timer);
     timer = setInterval(function () {
       resta--; desenhar();
-      if (resta <= 0) { clearInterval(timer); A.evento("pausa_feita", { modulo: m.id }); fimPausa(); }
+      if (resta <= 0) { clearInterval(timer); A.evento("pausa_feita", { modulo: m.id }); DCJogo.extra("pausa"); fimPausa(); }
     }, 1000);
     document.getElementById("pular").onclick = function () { clearInterval(timer); A.evento("pausa_pulada", { modulo: m.id }); location.hash = "#inicio"; };
     focar();
@@ -684,6 +897,7 @@
     if (/^m-(mudancas|regras|acesso|pop)$/.test(h)) return moduloRoteiro(h.slice(2));
     if (h === "certificado") return telaCertificado();
     if (h === "legislacao") return telaLegislacao();
+    if (h === "desempenho") return telaDesempenho();
     var est = /^estudo(?:-([a-z]+))?$/.exec(h);
     if (est) return telaEstudo(est[1] || "");
     if (h && h !== "inicio" && !forcar) { history.replaceState(null, "", location.pathname + location.search + "#inicio"); }
@@ -745,6 +959,7 @@
   document.addEventListener("dc-registro", diagnostico);
 
   /* ---------- início ---------- */
+  atualizarPlacar();
   A.iniciar();
   A.evento("visita", { item: location.hash.replace("#", "") || "inicio" });
   diagnostico();

@@ -24,6 +24,24 @@ Antes dos testes, a seção **Estude antes dos testes** (`#estudo`) reúne:
 
 A página **Legislação** (`#legislacao`) lista as normas aplicáveis e os materiais oficiais, com links. As duas ficam no rodapé e na tela inicial, e cada módulo tem o botão "Estudar o tema antes".
 
+**Gamificação.** Cada acerto vale pontos:
+- +10 por resposta certa e +5 a cada 3 acertos seguidos;
+- +20 ao concluir um módulo e +20 se for sem erro;
+- +10 ao abrir o estudo, +5 ao abrir a legislação e +5 por pausa feita (até 6);
+- em cada módulo vale a melhor tentativa. O máximo é 720 pontos.
+
+Os pontos levam a cinco níveis: Estagiário(a) curioso(a) (0), Atendente atento(a) (100), Farmacêutico(a) conferente (250), Responsável técnico(a) (450) e Mestre do SNCR (620). Há 8 medalhas.
+
+O placar fica no topo da página. A página **Meu desempenho** (`#desempenho`) mostra pontos por módulo, medalhas e um cartão-imagem (1080×1080) para compartilhar:
+- no celular, pelo botão de compartilhamento do aparelho;
+- por WhatsApp ou LinkedIn;
+- baixando a imagem para o Instagram;
+- copiando o texto.
+
+O nome no cartão é opcional e não é salvo nem enviado. Os links compartilhados levam `?origem=compartilhado` ou `?origem=linkedin`. Não há ranking entre usuários.
+
+**Feedback.** Quem conclui os seis módulos vê, em Meu desempenho, um formulário anônimo (nota de 1 a 5 e dois campos de texto) enviado pelo Formspree. O formulário só aparece quando `formspreeID` está preenchido no `config.js`.
+
 O progresso e o checklist ficam salvos só no aparelho de quem usa (`localStorage`). Ao concluir os seis módulos, aparece um **certificado de conclusão** para imprimir ou salvar em PDF. O nome digitado no certificado fica só na tela: não é salvo nem enviado.
 
 ## Fontes do conteúdo
@@ -51,11 +69,12 @@ Fatos conferidos em 23/11/2026 e revisados em 07/12/2026. As regras estão em tr
 ## Estrutura
 
 ```
-index.html             página única (rotas por #hash: #inicio, #estudo, #estudo-<tema>, #legislacao, #m-<módulo>, #certificado)
+index.html             página única (rotas por #hash: #inicio, #estudo, #estudo-<tema>, #legislacao, #m-<módulo>, #desempenho, #certificado)
 config.js              códigos do GoatCounter e da planilha
 css/style.css          visual, modo claro e escuro
 js/conteudo.js         textos, perguntas, casos e roteiros dos módulos
 js/estudo.js           temas de estudo, glossário, legislação e materiais oficiais
+js/jogo.js             pontos, níveis e medalhas (salvos só no aparelho)
 js/analytics.js        regras de envio de dados de uso
 js/app.js              telas, progresso, pausas, rodapé e diagnóstico
 img/                   ícones e imagem de compartilhamento (1200×630)
@@ -80,7 +99,7 @@ Nunca há envio quando o site é aberto como arquivo local (`file://`) ou em `lo
 
 - **GoatCounter** (código `marciadosangeles`, sem cookies) conta as visitas e os eventos `modulo_inicio`, `modulo_fim`, `resposta`, `pausa_feita`, `pausa_pulada` e `certificado`, com os caminhos `dispensa-certa/<evento>/<modulo>`.
 - **Planilha Google:** uma linha por evento, na aba **Registros**.
-  - **Eventos:** `visita`, `perfil`, `modulo_inicio`, `resposta`, `abandono`, `modulo_fim`, `pausa_feita`, `pausa_pulada`, `certificado` e `linha_teste`.
+  - **Eventos:** `visita`, `perfil`, `modulo_inicio`, `resposta`, `abandono`, `modulo_fim` (com os pontos da rodada em `item`, ex.: `pts:85`), `pausa_feita`, `pausa_pulada`, `nivel` (nível alcançado em `valor`), `compartilhou` (rede em `item`), `feedback` (nota em `valor`), `certificado` e `linha_teste`.
   - **Colunas:** `data_hora, evento, sessao, modulo, item, acertou, opcao, tempo_s, etapa, valor, duracao_s, origem, perfil, tipo_farmacia, uf, aparelho, tema, versao`.
   - `opcao`: alternativa escolhida (ex.: "B: Até 3 de março de 2027", "dispensar", "falso", "SNGPC"; na ordenação, a ordem enviada, como "1-2-3-4-5-6").
   - `tempo_s`: segundos entre a pergunta aparecer e a resposta.
@@ -90,6 +109,14 @@ Nunca há envio quando o site é aberto como arquivo local (`file://`) ou em `lo
   - `sessao` é um código aleatório gerado por aba do navegador; `aparelho` registra só "celular" ou "computador".
   - Não há nome, e-mail, fotos, IP gravado nem localização. O nome digitado no certificado nunca é enviado.
 - Na primeira visita aparece um aviso de dados anônimos com o botão **Não enviar meus dados**. A escolha pode ser mudada a qualquer momento em **Privacidade**, no rodapé, que também lista tudo o que é registrado.
+
+### Configurar o feedback (Formspree)
+
+1. Crie uma conta gratuita em https://formspree.io e clique em **New form**.
+2. Copie o código do formulário, a parte final do endereço `https://formspree.io/f/CODIGO`, e cole em `formspreeID` no `config.js`.
+3. No formulário, abra **Settings** e desligue o reCAPTCHA em *Spam protection*. O site envia por JavaScript (AJAX), e o reCAPTCHA bloquearia o envio.
+
+O plano gratuito recebe 50 respostas por mês. Os envios ficam bloqueados com `?teste`, `?rapido` e no arquivo local.
 
 ### Instalar a planilha
 

@@ -40,6 +40,7 @@
       <img src="img/icone.svg" alt="" width="34" height="34">
       <span>Dispensa Certa</span>
     </a>
+    <a class="placar-topo" id="placar" href="#desempenho"></a>
     <button class="tema" id="botao-tema" type="button" aria-label="Alternar modo escuro">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 13.2A8.5 8.5 0 1 1 10.8 3a6.6 6.6 0 0 0 10.2 10.2z" fill="currentColor"/></svg>
     </button>
@@ -98,8 +99,10 @@
     <li>módulos iniciados, concluídos ou interrompidos (e em que etapa);</li>
     <li>a alternativa escolhida em cada pergunta e o tempo para responder;</li>
     <li>de onde veio a visita (por exemplo, WhatsApp ou Google), se é celular ou computador e o tema de cores;</li>
-    <li>se você quiser responder: se é farmacêutico, estudante ou atendente, o tipo de farmácia e o estado (UF).</li>
+    <li>se você quiser responder: se é farmacêutico, estudante ou atendente, o tipo de farmácia e o estado (UF);</li>
+    <li>quando você sobe de nível ou compartilha o resultado (só a rede escolhida).</li>
   </ul>
+  <p>Seus pontos e medalhas ficam salvos só neste aparelho. O feedback do fim do curso é enviado pelo serviço Formspree, apenas com a nota, os textos que você escrever, seus pontos e seu nível.</p>
   <p>Cada visita recebe um código aleatório que não identifica você. Não coletamos nome, e-mail, fotos nem localização. A contagem de visitas não usa cookies.</p>
   <p>Seu progresso e suas respostas de perfil ficam salvos neste aparelho.</p>
   <p><button type="button" class="link" id="refazer-perfil">Alterar minhas respostas de perfil</button></p>
@@ -107,12 +110,15 @@
   <button type="button" class="botao" data-fecha>Fechar</button>
 </dialog>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <section class="diagnostico" id="diagnostico" hidden aria-label="Diagnóstico"></section>
 
 <script src="config.js"></script>
 <script src="js/estudo.js"></script>
 <script src="js/conteudo.js"></script>
 <script src="js/analytics.js"></script>
+<script src="js/jogo.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
