@@ -17,11 +17,18 @@ São seis módulos de cerca de 5 minutos. Cada um traz uma explicação curta, u
 | 5 | Casos de balcão | 8 situações: dispensaria ou não? |
 | 6 | Checklist do POP | 10 itens para preparar a farmácia, 3 perguntas |
 
+Antes dos testes, a seção **Estude antes dos testes** (`#estudo`) reúne:
+- um infográfico com as regras e as principais mudanças do SNCR e da RDC nº 1.000/2025, que pode ser impresso ou salvo em PDF;
+- um resumo por tema, cada um ligado ao módulo em que se pratica;
+- um glossário.
+
+A página **Legislação** (`#legislacao`) lista as normas aplicáveis e os materiais oficiais, com links. As duas ficam no rodapé e na tela inicial, e cada módulo tem o botão "Estudar o tema antes".
+
 O progresso e o checklist ficam salvos só no aparelho de quem usa (`localStorage`). Ao concluir os seis módulos, aparece um **certificado de conclusão** para imprimir ou salvar em PDF. O nome digitado no certificado fica só na tela: não é salvo nem enviado.
 
 ## Fontes do conteúdo
 
-Fatos conferidos em 23/11/2026. As regras estão em transição, então reveja o conteúdo sempre que a Anvisa publicar novidades.
+Fatos conferidos em 23/11/2026 e revisados em 07/12/2026. As regras estão em transição, então reveja o conteúdo sempre que a Anvisa publicar novidades.
 
 - **Prazo de transição até 3/3/2027 (RDC nº 1.046/2026):** CFF, [Anvisa prorroga até 3/3/2027 prazo para adaptação ao SNCR](https://site.cff.org.br/noticia/Noticias-gerais/30/10/2026/anvisa-prorroga-ate-3-3-2027-prazo-para-adaptacao-ao-sncr) (30/10/2026). Também a nota sobre a publicação no DOU de 3/11/2026, que altera o art. 18 da RDC nº 1.000/2025 ([Atlas Público](https://atlaspublico.com.br/noticias/anvisa-prorroga-ate-3-de-marco-de-2027-a-dispensa-de-97141)).
 - **O que é o SNCR, o papel da farmácia, a receita física e a relação com o SNGPC:** CFF, [SNCR: o que muda para farmácias e drogarias](https://site.cff.org.br/noticia/Noticias-gerais/21/05/2026/sncr-o-que-muda-para-farmacias-e-drogarias-com-o-novo-sistema-de-controle-de-receitas) (21/05/2026).
@@ -29,15 +36,26 @@ Fatos conferidos em 23/11/2026. As regras estão em transição, então reveja o
 - **Acesso, perfis e Cadastro Anvisa:** passo a passo e erros comuns em [Apogeu](https://apogeu.tech/blog/como-acessar-sncr-perfis-cadastro-anvisa); Anvisa, [Cadastro Anvisa e acesso ao SNCR: perguntas e respostas](https://www.gov.br/anvisa/pt-br/sistemas/cadastro/arquivos/perguntas_respostas_sncr_2026.pdf/@@display-file/file) (outubro/2026).
 - **Regras práticas de conferência:** ICTQ, [CRF-GO e CRF-SP esclarecem pontos críticos do SNCR](https://ictq.com.br/farmacia-clinica/5186-diretoras-do-crf-go-e-crf-sp-esclarecem-pontos-criticos-do-sncr-para-a-rotina-do-farmaceutico). Fonte para: gov.br x ICP-Brasil, foto de receita, 14 dígitos, CPF, modelos antigos e GLP-1 em papel.
 - **Situação “autorizada” e “utilizada”, entrega parcelada, cancelamento em cerca de 30 minutos, guarda do arquivo original e acesso em todos os turnos:** resumo da cartilha da Anvisa em [Grupo AMR Saúde](https://www.grupoamrsaude.com.br/post/sncr-na-farm%C3%A1cia-o-prazo-mudou-o-que-o-dono-precisa-fazer-agora) e no [Correio Braziliense](https://www.correiobraziliense.com.br/cbradar/receita-eletronica-de-remedio-controlado-e-de-antibiotico-passa-a-exigir-a-numeracao-do-sistema-sncr-da-anvisa-no-fim-de-outubro-de-2026-depois-de-um-mes-de-transicao-e-a-receita-em-papel-fica-fora/).
+- **Legislação (texto oficial):**
+  - [RDC nº 1.000/2025](https://www.in.gov.br/web/dou/-/resolucao-da-diretoria-colegiada-anvisa-n-1.000-de-11-de-dezembro-de-2025-675167858), publicada no DOU de 15/12/2025;
+  - [RDC nº 1.046/2026](https://www.in.gov.br/web/dou/-/resolucao-da-diretoria-colegiada-anvisa-n-1.046-de-29-de-outubro-de-2026-741186261), publicada no DOU de 3/11/2026;
+  - [RDC nº 873/2024](https://antigo.anvisa.gov.br/documents/10181/5057519/RDC_873_2024_.pdf/e5cde4e4-4613-4846-ab1e-2cafdb389688), que institui o SNCR;
+  - [Portaria SVS/MS nº 344/1998](https://bvsms.saude.gov.br/bvs/saudelegis/svs/1998/prt0344_12_05_1998_rep.html) e a [Portaria SVS/MS nº 6/1999](https://www.cff.org.br/userfiles/file/portarias/6.pdf);
+  - [RDC nº 471/2021](https://www.in.gov.br/en/web/dou/-/resolucao-rdc-n-471-de-23-de-fevereiro-de-2021-304923190), sobre antimicrobianos;
+  - RDC nº 22/2014, sobre o SNGPC ([perguntas e respostas da Anvisa](https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/medicamentos/controlados/sngpc_perguntas-e-respostas.pdf));
+  - [Lei nº 14.063/2020](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/lei/l14063.htm), sobre assinaturas eletrônicas.
+- **O que a RDC nº 1.000/2025 regula e não regula, receituário eletrônico válido e tipos de assinatura:** Anvisa, [webinar para o SNVS (fev/2026)](https://www.gov.br/anvisa/pt-br/assuntos/educacaoepesquisa/webinar/medicamentos/arquivos/webinar-rdc-1000-2025-visas-fev-2026-2-rdc-1000-alteracoes-da-portaria-34498-sobre-receituarios.pdf), [webinar para farmácias (mar/2026)](https://www.gov.br/anvisa/pt-br/assuntos/educacaoepesquisa/webinar/medicamentos/arquivos/WebinarRDC10002025Farmciaseprofissionaismar2026.pdf) e [Perguntas e respostas RDC nº 1.000/2025](https://www.gov.br/anvisa/pt-br/centraisdeconteudo/publicacoes/medicamentos/controlados/perguntas-e-respostas-rdc-1000-2025-1-ed.pdf).
+- **Início da emissão eletrônica em 30/09/2026 e tipos de receita que podem ser eletrônicos:** [CFM](https://portal.cfm.org.br/noticias/notificacoes-de-receitas-amarela-azul-e-outras-poderao-ser-emitidas-eletronicamente-a-partir-desta-quarta-feira-30/) e [Anvisa](https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2026/anvisa-disponibiliza-api-do-sncr-para-integracao-de-sistemas-de-prescricao-eletronica).
 - **Validação de assinatura digital:** Instituto Nacional de Tecnologia da Informação, [VALIDAR](https://validar.iti.gov.br/).
 
 ## Estrutura
 
 ```
-index.html             página única (rotas por #hash: #inicio, #m-<módulo>, #certificado)
+index.html             página única (rotas por #hash: #inicio, #estudo, #estudo-<tema>, #legislacao, #m-<módulo>, #certificado)
 config.js              códigos do GoatCounter e da planilha
 css/style.css          visual, modo claro e escuro
 js/conteudo.js         textos, perguntas, casos e roteiros dos módulos
+js/estudo.js           temas de estudo, glossário, legislação e materiais oficiais
 js/analytics.js        regras de envio de dados de uso
 js/app.js              telas, progresso, pausas, rodapé e diagnóstico
 img/                   ícones e imagem de compartilhamento (1200×630)

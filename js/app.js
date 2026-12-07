@@ -82,6 +82,8 @@
         desenhoReceita() +
       '</section>' +
       cartaoPerfil() +
+      '<a class="estudo-cartao" href="#estudo"><span class="estudo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5.7 1.5 1.5z" fill="currentColor"/></svg></span>' +
+        '<span><b>Comece aqui: estude antes dos testes</b><span>Infográfico das regras e mudanças, resumo por tema, glossário e legislação.</span></span><span class="seta-dir" aria-hidden="true">›</span></a>' +
       '<section aria-labelledby="t-mod">' +
         '<div class="cab-lista"><h2 id="t-mod">Módulos</h2><span class="miudo">' + feitos + ' de ' + prontos.length + ' disponíveis concluídos</span></div>' +
         '<div class="barra" aria-hidden="true"><div style="width:' + (prontos.length ? feitos / prontos.length * 100 : 0) + '%"></div></div>' +
@@ -173,7 +175,7 @@
         '<div class="cartao"><h2>Nesta sessão você vai</h2><ul class="lista">' +
         '<li>explorar os 5 tipos de receita e seus passos de conferência;</li>' +
         '<li>responder 4 perguntas rápidas de fixação;</li><li>fazer uma pausa de 1 minuto no final.</li></ul></div>' +
-        '<div class="acoes"><button class="botao" type="button" id="ir">Começar a triagem</button></div>';
+        '<div class="acoes"><button class="botao" type="button" id="ir">Começar a triagem</button><a class="botao fantasma" href="#estudo-receitas">Estudar o tema antes</a></div>';
       document.getElementById("ir").onclick = atividade;
       focar();
     }
@@ -272,7 +274,7 @@
         '<li>Só receita “autorizada” no SNCR é atendida.</li>' +
         '<li>Controlados da Portaria 344 exigem assinatura ICP-Brasil.</li>' +
         '<li>Receita em papel não precisa de número do SNCR.</li></ul></div>' +
-        '<div class="acoes"><button class="botao" type="button" id="ir">Ver o primeiro caso</button></div>';
+        '<div class="acoes"><button class="botao" type="button" id="ir">Ver o primeiro caso</button><a class="botao fantasma" href="#estudo-regras">Estudar o tema antes</a></div>';
       document.getElementById("ir").onclick = caso;
       focar();
     }
@@ -330,7 +332,7 @@
         '<div class="cartao"><h2>Nesta sessão você vai</h2><ul class="lista">' +
         r.itens.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join("") +
         '<li>fazer uma pausa de 1 minuto no final.</li></ul></div>' +
-        '<div class="acoes"><button class="botao" type="button" id="ir">Começar</button></div>';
+        '<div class="acoes"><button class="botao" type="button" id="ir">Começar</button><a class="botao fantasma" href="#estudo-' + ({ mudancas: "mudancas", regras: "regras", acesso: "acesso", pop: "rotina" })[id] + '">Estudar o tema antes</a></div>';
       document.getElementById("ir").onclick = proxima;
       focar();
     }
@@ -506,6 +508,99 @@
     intro();
   }
 
+  /* ---------- estudo e infográfico ---------- */
+  function infografico() {
+    var tempo = [
+      ["27/05/2024", "RDC nº 873 cria o SNCR"],
+      ["15/12/2025", "RDC nº 1.000 publicada"],
+      ["Fev/2026", "RDC nº 1.000 em vigor"],
+      ["18/05/2026", "Só modelo novo nas novas impressões"],
+      ["30/09/2026", "Emissão eletrônica e farmácias no SNCR"],
+      ["03/11/2026", "RDC nº 1.046 estende a transição"],
+      ["04/03/2027", "Número obrigatório em RCE e RET eletrônicas", "chave"]
+    ];
+    var tipos = [["amarela", "Notificação A", "amarela"], ["azul", "Notificação B e B2", "azul"], ["branca", "Retinoides e talidomida", "notificações específicas"],
+      ["branca", "Receita de controle especial", "RCE, branca"], ["papel", "Receita sujeita à retenção", "RET: antimicrobianos e GLP-1"]];
+    var passos = [["Documento", "Nato-digital, emitido em sistema integrado ao SNCR"], ["Assinatura", "ICP-Brasil nos controlados da Portaria nº 344"],
+      ["Número", "Notificação com 14 dígitos"], ["Situação", "Só “autorizada” é atendida"], ["Registro", "Após a entrega: registrar no SNCR, escriturar no SNGPC e guardar o arquivo"]];
+    var alertas = ["gov.br não basta para controlados da Portaria nº 344", "Foto, print ou PDF escaneado não é receita eletrônica",
+      "“Utilizada” não se reutiliza (exceto entrega parcelada da RET)", "Emergência: só em papel, à autoridade sanitária em 72 h",
+      "Registro feito por engano: cancelar em cerca de 30 min", "Receita em papel não precisa de número do SNCR"];
+    return '<figure class="info" id="infografico" aria-labelledby="info-tit">' +
+      '<div class="info-topo"><img src="img/icone.svg" alt="" width="40" height="40"><div><p class="info-tit" id="info-tit">SNCR e RDC nº 1.000/2025 na farmácia</p>' +
+      '<p class="info-sub">Regras e principais mudanças · revisado em 07/12/2026</p></div></div>' +
+      '<div class="info-pilares">' +
+        '<div><b>Receita eletrônica</b><span>Nato-digital, assinada e integrada ao SNCR</span></div>' +
+        '<div><b>Papel continua</b><span>A norma não extinguiu o papel nem obrigou a via eletrônica</span></div>' +
+        '<div><b>SNCR + SNGPC</b><span>SNCR cuida da receita; SNGPC, da escrituração e do estoque</span></div>' +
+      '</div>' +
+      '<p class="info-sec">Linha do tempo</p><ol class="info-tempo">' + tempo.map(function (t) {
+        return '<li class="' + (t[2] || "") + '"><b>' + t[0] + '</b><span>' + t[1] + '</span></li>';
+      }).join("") + '</ol>' +
+      '<p class="info-sec">Podem ser eletrônicas</p><ul class="info-tipos">' + tipos.map(function (t) {
+        return '<li><i class="amostra ' + t[0] + '" aria-hidden="true"></i><span><b>' + t[1] + '</b>' + t[2] + '</span></li>';
+      }).join("") + '</ul>' +
+      '<p class="info-sec">No balcão: 5 conferências</p><ol class="info-passos">' + passos.map(function (p, i) {
+        return '<li><span class="info-n" aria-hidden="true">' + (i + 1) + '</span><b>' + p[0] + '</b><span>' + p[1] + '</span></li>';
+      }).join("") + '</ol>' +
+      '<p class="info-sec">Atenção</p><ul class="info-alertas">' + alertas.map(function (a) { return '<li>' + a + '</li>'; }).join("") + '</ul>' +
+      '<p class="info-rodape">Dispensa Certa · material educativo de Márcia dos Angeles Luna Leite · não substitui as normas da Anvisa</p>' +
+      '</figure>';
+  }
+
+  function telaEstudo(alvo) {
+    var nomes = {};
+    DC.modulos.forEach(function (m) { nomes[m.id] = m; });
+    app.innerHTML =
+      '<p class="trilha nao-imprime"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Estude antes dos testes</p>' +
+      '<div class="nao-imprime"><h1>Estude antes dos testes</h1>' +
+      '<p class="lead">Leia o infográfico e os temas abaixo. Cada tema indica o módulo em que você vai praticar. Leitura de cerca de 10 minutos.</p>' +
+      '<nav class="sumario" aria-label="Nesta página"><a href="#estudo-infografico">Infográfico</a>' +
+        DC.temas.map(function (t) { return '<a href="#estudo-' + t.id + '">' + esc(t.titulo) + '</a>'; }).join("") +
+        '<a href="#estudo-glossario">Glossário</a><a href="#legislacao">Legislação</a></nav></div>' +
+      '<section id="sec-infografico" class="bloco">' + infografico() +
+        '<div class="acoes nao-imprime"><button class="botao fantasma" type="button" id="imprimir-info">Imprimir ou salvar o infográfico em PDF</button></div></section>' +
+      '<div class="nao-imprime">' +
+      DC.temas.map(function (t) {
+        return '<section class="tema-est bloco" id="sec-' + t.id + '" aria-labelledby="t-' + t.id + '"><h2 id="t-' + t.id + '">' + esc(t.titulo) + '</h2>' +
+          t.texto.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join("") +
+          '<p class="pratique">Pratique: ' + t.modulos.map(function (id) {
+            return '<a href="#m-' + id + '">Módulo ' + nomes[id].num + ': ' + esc(nomes[id].titulo) + '</a>';
+          }).join(" e ") + '</p></section>';
+      }).join("") +
+      '<section class="bloco" id="sec-glossario" aria-labelledby="t-glos"><h2 id="t-glos">Glossário</h2><dl class="regras">' +
+        DC.glossario.map(function (g) { return '<div><dt>' + esc(g[0]) + '</dt><dd>' + esc(g[1]) + '</dd></div>'; }).join("") + '</dl></section>' +
+      '<div class="cartao destaque"><h2>Pronto para praticar?</h2><p>Consulte a legislação completa quando quiser e comece pelos módulos.</p>' +
+      '<div class="acoes"><a class="botao" href="#inicio">Ir para os módulos</a><a class="botao fantasma" href="#legislacao">Ver a legislação</a></div></div></div>';
+    document.getElementById("imprimir-info").onclick = function () {
+      document.body.classList.add("so-info"); window.print();
+      setTimeout(function () { document.body.classList.remove("so-info"); }, 500);
+    };
+    A.evento("visita", { item: alvo ? "estudo-" + alvo : "estudo" });
+    if (alvo) {
+      var el = document.getElementById("sec-" + alvo);
+      if (el) { el.scrollIntoView(); el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); return; }
+    }
+    focar();
+  }
+
+  function telaLegislacao() {
+    function item(n) {
+      return '<li><a href="' + esc(n.url) + '" rel="noopener" target="_blank">' + esc(n.nome) + '</a>' +
+        (n.desc ? '<span>' + esc(n.desc) + '</span>' : "") + '<small>' + esc(n.fonte) + '</small></li>';
+    }
+    app.innerHTML =
+      '<p class="trilha"><a href="#inicio">Módulos</a> <span aria-hidden="true">›</span> Legislação</p>' +
+      '<h1>Legislação aplicável</h1>' +
+      '<p class="lead">Normas que fundamentam o conteúdo do Dispensa Certa. Os links abrem o texto nas fontes oficiais.</p>' +
+      '<h2 class="h2">Normas</h2><ul class="leis">' + DC.normas.map(item).join("") + '</ul>' +
+      '<h2 class="h2">Materiais oficiais de apoio</h2><ul class="leis">' + DC.materiais.map(item).join("") + '</ul>' +
+      '<p class="miudo">Lista revisada em 07/12/2026. As regras do SNCR estão em transição: confira sempre o portal da Anvisa.</p>' +
+      '<div class="acoes"><a class="botao" href="#estudo">Estude antes dos testes</a><a class="botao fantasma" href="#inicio">Voltar aos módulos</a></div>';
+    A.evento("visita", { item: "legislacao" });
+    focar();
+  }
+
   /* ---------- certificado ---------- */
   function todosFeitos() {
     return DC.modulos.every(function (m) { return progresso[m.id] && progresso[m.id].feito; });
@@ -585,6 +680,9 @@
     if (h === "m-casos") return moduloCasos();
     if (/^m-(mudancas|regras|acesso|pop)$/.test(h)) return moduloRoteiro(h.slice(2));
     if (h === "certificado") return telaCertificado();
+    if (h === "legislacao") return telaLegislacao();
+    var est = /^estudo(?:-([a-z]+))?$/.exec(h);
+    if (est) return telaEstudo(est[1] || "");
     if (h && h !== "inicio" && !forcar) { history.replaceState(null, "", location.pathname + location.search + "#inicio"); }
     progresso = ler("dc-progresso", {});
     telaInicio();
